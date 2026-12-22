@@ -19,28 +19,46 @@ import { spawnSync } from "node:child_process";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE = path.resolve(__dirname, "..", "template");
 
-function usage() {
-  console.log(`Usage:
-  npx @zesun33/create-hw-agent <dir>   # one-step: project + MCP config for all servers
-  npx @zesun33/create-hw-agent doctor  # check node/podman/images
+const SMALL = new Set(["verilog", "rtl-review", "yosys"]);
 
-npm vs npx:
-  npm install  keeps packages on disk (global or in node_modules).
-  npx          runs a package without a global install.
-  This scaffolder writes Cursor MCP entries that launch each server with
-  \`npx -y @zesun33/mcp-*\` so you do not clone nine MCP repos.`);
+function usage() {
+  console.log("Usage: create-hw-agent <dir> [--profile small|complete]\n" +
+    "       create-hw-agent doctor [--profile small|complete]\n" +
+    "Small includes Verilog, RTL review and Yosys. Complete (default) includes all nine.");
 }
 
-function copyTemplate(dest) {
+function configFor(profile) {
+  const config = JSON.parse(fs.readFileSync(path.join(TEMPLATE, ".cursor", "mcp.json"), "utf8"));
+  if (profile === "small") {
+    for (const name of Object.keys(config.mcpServers)) {
+      if (!SMALL.has(name)) delete config.mcpServers[name];
+    }
+  }
+  return config;
+}
+
+function images(config) {
+  return [...new Set(Object.values(config.mcpServers).flatMap(server => Object.values(server.env)))];
+}
+
+function copyTemplate(dest, profile, config) {
   fs.cpSync(TEMPLATE, dest, { recursive: true });
-  const name = path.basename(path.resolve(dest));
-  const readme = path.join(dest, "README.md");
-  if (fs.existsSync(readme)) {
-    fs.writeFileSync(readme, fs.readFileSync(readme, "utf8").replaceAll("{{NAME}}", name));
+  fs.writeFileSync(path.join(dest, ".cursor", "mcp.json"), JSON.stringify(config, null, 2) + "\n");
+  const values = {
+    NAME: path.basename(dest),
+    PROFILE: profile,
+    SERVERS: Object.keys(config.mcpServers).join(", "),
+    IMAGES: images(config).join(" "),
+    VERILOG: config.mcpServers.verilog.env.MCP_VERILOG_IMAGE,
+  };
+  for (const file of ["README.md", "Makefile"]) {
+    const target = path.join(dest, file);
+    const content = fs.readFileSync(target, "utf8").replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
+    fs.writeFileSync(target, content);
   }
 }
 
-function doctor() {
+function doctor(config) {
   const checks = [];
   const node = process.version;
   checks.push(`node ${node}`);
@@ -51,36 +69,29 @@ function doctor() {
   console.log("hw-agent doctor");
   for (const c of checks) console.log(`  - ${c}`);
   console.log("EDA images (pull when you run a flow):");
-  console.log("  podman pull ghcr.io/zesun33/verilog:latest");
-  console.log("  podman pull ghcr.io/zesun33/asic:latest");
-  console.log("  podman pull ghcr.io/zesun33/fpga:latest");
-  console.log("  podman pull ghcr.io/zesun33/spice:latest");
+  for (const image of images(config)) console.log("  podman pull " + image);
 }
 
-const arg = process.argv[2];
-if (!arg || arg === "-h" || arg === "--help") {
+const args = process.argv.slice(2);
+const index = args.indexOf("--profile");
+const profile = index < 0 ? "complete" : args.splice(index, 2)[1];
+const [arg] = args;
+if (args.length !== 1 || !["complete", "small"].includes(profile) || arg.startsWith("-")) {
   usage();
-  process.exit(arg ? 0 : 1);
+  process.exit(arg === "-h" || arg === "--help" ? 0 : 1);
 }
+const config = configFor(profile);
 if (arg === "doctor") {
-  doctor();
+  doctor(config);
   process.exit(0);
-}
-if (arg.startsWith("-")) {
-  usage();
-  process.exit(1);
 }
 
 const dest = path.resolve(process.cwd(), arg);
-if (fs.existsSync(dest) && fs.readdirSync(dest).length > 0) {
-  console.error(`Refusing to write into non-empty directory: ${dest}`);
+if (fs.existsSync(dest) && (!fs.statSync(dest).isDirectory() || fs.readdirSync(dest).length > 0)) {
+  console.error("Refusing to write into a file or non-empty directory: " + dest);
   process.exit(1);
 }
 fs.mkdirSync(dest, { recursive: true });
-copyTemplate(dest);
-console.log(`Created ${dest}
-Next:
-  cd ${arg}
-  podman pull ghcr.io/zesun33/verilog:latest   # plus asic/fpga/spice as needed
-  # Open this folder in Cursor — MCP servers start via npx -y @zesun33/mcp-*
-`);
+copyTemplate(dest, profile, config);
+console.log("Created " + dest + " (" + profile + ")\n" +
+  "From this directory run make images, then make sim. Inspect .cursor/mcp.json before opening Cursor.");

@@ -1,20 +1,18 @@
 # {{NAME}}
 
-Scaffolded by [`@zesun33/create-hw-agent`](https://github.com/zesun33/hw-agent-scaffold).
+The **{{PROFILE}}** profile includes {{SERVERS}}. Review the exact package versions and container digests in `.cursor/mcp.json` before enabling the servers. Cursor uses `npx -y`, which can download and execute npm packages.
 
-## What this is
+## Start by hand
 
-| Command | Meaning |
-| :--- | :--- |
-| **npm** | Node's package installer. `npm i -g @zesun33/create-hw-agent` puts `create-hw-agent` on your PATH. |
-| **npx** | Run a package once without a global install. `npx @zesun33/create-hw-agent my-asic` is the one-step. |
-| **MCP servers** | Small programs Cursor/Claude call. This project's `.cursor/mcp.json` starts every HW server with `npx -y @zesun33/mcp-*` (Verilog, review, Yosys, cocotb, OpenROAD, GDS, formal, FPGA, SPICE). |
-
-## Next
+Run from this directory with Make and Podman. For Docker use `make CONTAINER_RUNTIME=docker sim`. The server configurations use Podman by default.
 
 ```bash
-make images   # pull GHCR EDA containers (verilog/asic/fpga/spice)
-make sim      # iverilog the bundled counter
+make images   # pulls only images used by this profile
+make sim      # Icarus Verilog, self-checking counter and counter.vcd
 ```
 
-Open this folder in Cursor. The agent can lint/sim/synth against the counter in `rtl/`.
+Expect `PASS` after the first increment and the 16th tick wrapping to zero. Change the increment from one to two in `rtl/counter.v` and rerun. The testbench should stop at the first tick. Restore the increment before continuing.
+
+## Compare with an agent
+
+Ask Cursor to explain the reset behavior, run Verilog simulation and identify the first incorrect tick for the same mutation. Compare the testbench output against the manual run. Record the exact packages and images with any result. These are published releases. Local source changes in other repositories require a local server configuration.

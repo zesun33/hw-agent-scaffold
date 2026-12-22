@@ -2,48 +2,48 @@
   "mcpServers": {
     "verilog": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-verilog"],
-      "env": { "MCP_VERILOG_IMAGE": "ghcr.io/zesun33/verilog" }
+      "args": ["-y", "@zesun33/mcp-verilog@0.2.1"],
+      "env": { "MCP_VERILOG_IMAGE": "ghcr.io/zesun33/verilog@sha256:ccd87b43decb8217cffb24565038c7120656833f0014086f5ddc768d710598c0" }
     },
     "rtl-review": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-rtl-review"],
-      "env": { "MCP_RTL_REVIEW_IMAGE": "ghcr.io/zesun33/verilog" }
+      "args": ["-y", "@zesun33/mcp-rtl-review@0.2.2"],
+      "env": { "MCP_RTL_REVIEW_IMAGE": "ghcr.io/zesun33/verilog@sha256:ccd87b43decb8217cffb24565038c7120656833f0014086f5ddc768d710598c0" }
     },
     "yosys": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-yosys"],
-      "env": { "MCP_YOSYS_IMAGE": "ghcr.io/zesun33/asic" }
+      "args": ["-y", "@zesun33/mcp-yosys@0.2.1"],
+      "env": { "MCP_YOSYS_IMAGE": "ghcr.io/zesun33/asic@sha256:3b828d9366fd4c89208577328ac625bbf97a70e73483b450d03c9c3601736576" }
     },
     "cocotb": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-cocotb"],
-      "env": { "MCP_COCOTB_IMAGE": "ghcr.io/zesun33/verilog" }
+      "args": ["-y", "@zesun33/mcp-cocotb@0.2.2"],
+      "env": { "MCP_COCOTB_IMAGE": "ghcr.io/zesun33/verilog@sha256:ccd87b43decb8217cffb24565038c7120656833f0014086f5ddc768d710598c0" }
     },
     "openroad": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-openroad"],
-      "env": { "MCP_OPENROAD_IMAGE": "ghcr.io/zesun33/asic" }
+      "args": ["-y", "@zesun33/mcp-openroad@0.2.4"],
+      "env": { "MCP_OPENROAD_IMAGE": "ghcr.io/zesun33/asic@sha256:3b828d9366fd4c89208577328ac625bbf97a70e73483b450d03c9c3601736576" }
     },
     "gds": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-gds"],
-      "env": { "MCP_GDS_IMAGE": "ghcr.io/zesun33/asic" }
+      "args": ["-y", "@zesun33/mcp-gds@0.1.2"],
+      "env": { "MCP_GDS_IMAGE": "ghcr.io/zesun33/asic@sha256:3b828d9366fd4c89208577328ac625bbf97a70e73483b450d03c9c3601736576" }
     },
     "formal": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-formal"],
-      "env": { "MCP_FORMAL_IMAGE": "ghcr.io/zesun33/asic" }
+      "args": ["-y", "@zesun33/mcp-formal@0.1.1"],
+      "env": { "MCP_FORMAL_IMAGE": "ghcr.io/zesun33/asic@sha256:3b828d9366fd4c89208577328ac625bbf97a70e73483b450d03c9c3601736576" }
     },
     "fpga": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-fpga"],
-      "env": { "MCP_FPGA_IMAGE": "ghcr.io/zesun33/fpga" }
+      "args": ["-y", "@zesun33/mcp-fpga@0.1.2"],
+      "env": { "MCP_FPGA_IMAGE": "ghcr.io/zesun33/fpga@sha256:20052e8235a73d250cfa4a44551283559ac1f7ad0284fc81ed31f0ba0df98b0b" }
     },
     "spice": {
       "command": "npx",
-      "args": ["-y", "@zesun33/mcp-spice"],
-      "env": { "MCP_SPICE_IMAGE": "ghcr.io/zesun33/spice" }
+      "args": ["-y", "@zesun33/mcp-spice@0.1.1"],
+      "env": { "MCP_SPICE_IMAGE": "ghcr.io/zesun33/spice@sha256:e9ff11336c8404b93ffbf7754c5ec2233aa17222e006e3cc873704eb2c23af76" }
     }
   }
 }
